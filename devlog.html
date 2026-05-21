@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小智英语助手 · 开发日志</title>
+<style>
+  :root {
+    --green: #2C5F2E;
+    --gold: #D4820A;
+    --cream: #F5F0E8;
+    --gray: #666;
+    --light: #f8f8f8;
+    --border: #e0e0e0;
+    --red: #c0392b;
+    --blue: #2980b9;
+    --purple: #8e44ad;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #fff;
+    color: #222;
+    line-height: 1.7;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 48px 40px 36px;
+  }
+  header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+  header p { opacity: 0.85; font-size: 1rem; }
+  header .meta { margin-top: 16px; font-size: 0.85rem; opacity: 0.7; }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600; margin-right: 6px;
+  }
+  .badge-board { background: #fff3; color: #fff; }
+  .badge-fw { background: #fff3; color: #fff; }
+
+  .toc {
+    background: var(--cream);
+    border-left: 4px solid var(--green);
+    padding: 24px 32px;
+    margin: 32px 40px;
+    border-radius: 0 8px 8px 0;
+  }
+  .toc h2 { font-size: 1rem; color: var(--green); margin-bottom: 12px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 4px 0; }
+  .toc a { color: var(--green); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  main { max-width: 900px; margin: 0 auto; padding: 0 40px 80px; }
+
+  section { margin-top: 56px; }
+  h2.section-title {
+    font-size: 1.4rem;
+    color: var(--green);
+    border-bottom: 2px solid var(--green);
+    padding-bottom: 8px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2.section-title .num {
+    background: var(--green);
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  h3 { font-size: 1.05rem; margin: 24px 0 10px; color: #333; }
+
+  p { margin: 10px 0; }
+
+  .card {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .card-title { font-weight: 600; margin-bottom: 8px; color: #333; }
+
+  /* pitfall cards */
+  .pitfall {
+    border-left: 4px solid var(--red);
+    background: #fdf3f2;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .pitfall .label {
+    font-size: 0.75rem; font-weight: 700; color: var(--red);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .pitfall .fix {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f0c0bb;
+    font-size: 0.9rem;
+    color: #555;
+  }
+  .pitfall .fix::before { content: "✅ 解决方案："; font-weight: 600; color: var(--green); }
+
+  /* tip cards */
+  .tip {
+    border-left: 4px solid var(--blue);
+    background: #f0f7fd;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .tip .label {
+    font-size: 0.75rem; font-weight: 700; color: var(--blue);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+  }
+
+  code {
+    font-family: "SF Mono", "Fira Code", Consolas, monospace;
+    background: #f0f0f0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+    color: #c0392b;
+  }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 20px 24px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "SF Mono", "Fira Code", Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 16px 0;
+  }
+  pre .comment { color: #6a9955; }
+  pre .keyword { color: #569cd6; }
+  pre .string { color: #ce9178; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 16px 0;
+    font-size: 0.9rem;
+  }
+  th {
+    background: var(--green); color: #fff;
+    padding: 10px 14px; text-align: left;
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: var(--light); }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .feature-item {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .feature-item .icon { font-size: 1.5rem; margin-bottom: 8px; }
+  .feature-item h4 { font-size: 0.95rem; margin-bottom: 4px; }
+  .feature-item p { font-size: 0.85rem; color: var(--gray); margin: 0; }
+
+  .timeline { margin: 16px 0; }
+  .timeline-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .timeline-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-top: 5px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .timeline-dot::after {
+    content: '';
+    position: absolute;
+    top: 12px; left: 5px;
+    width: 2px; height: calc(100% + 8px);
+    background: var(--border);
+  }
+  .timeline-item:last-child .timeline-dot::after { display: none; }
+  .timeline-content { flex: 1; }
+  .timeline-label { font-size: 0.8rem; color: var(--gray); }
+  .timeline-title { font-weight: 600; margin-bottom: 4px; }
+
+  .arch-box {
+    border: 2px solid var(--green);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+    font-family: monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    background: var(--light);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .prompt-box {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    margin: 16px 0;
+    white-space: pre-wrap;
+  }
+  .prompt-box .highlight { color: #dcdcaa; font-weight: 600; }
+
+  footer {
+    background: var(--light);
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    text-align: center;
+    color: var(--gray);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--green); }
+
+  @media (max-width: 600px) {
+    header, main { padding-left: 20px; padding-right: 20px; }
+    .toc { margin-left: 20px; margin-right: 20px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    h2.section-title { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🤖 小智英语助手 · 开发日志</h1>
+  <p>基于 xiaozhi-esp32 的英语学习专属固件，运行于 Waveshare ESP32-S3 AMOLED 1.8</p>
+  <div class="meta">
+    <span class="badge badge-board">📟 Waveshare ESP32-S3-Touch-AMOLED-1.8</span>
+    <span class="badge badge-fw">⚡ xiaozhi-esp32 v2.2.6</span>
+    <span class="badge badge-fw">🛠 ESP-IDF v5.5.2</span>
+    <span class="badge badge-fw">🎨 LVGL v9.5.0</span>
+  </div>
+</header>
+
+<div class="toc">
+  <h2>📋 目录</h2>
+  <ol>
+    <li><a href="#goal">项目目标</a></li>
+    <li><a href="#hardware">硬件规格</a></li>
+    <li><a href="#arch">系统架构</a></li>
+    <li><a href="#features">实现的功能</a></li>
+    <li><a href="#env">开发环境搭建（macOS）</a></li>
+    <li><a href="#assets">自定义资源：动漫角色 + 字体</a></li>
+    <li><a href="#firmware">固件修改：词卡 MCP 工具</a></li>
+    <li><a href="#prompt">AI 系统提示词</a></li>
+    <li><a href="#pitfalls">踩坑记录（精华）</a></li>
+    <li><a href="#flash">烧录命令速查</a></li>
+  </ol>
+</div>
+
+<main>
+
+<!-- ① 项目目标 -->
+<section id="goal">
+  <h2 class="section-title"><span class="num">1</span>项目目标</h2>
+  <p>
+    把 <a href="https://github.com/78/xiaozhi-esp32" target="_blank">虾哥的小智机器人项目</a>
+    改造成一个<strong>英语学习专属助手</strong>，运行在 Waveshare ESP32-S3 AMOLED 1.8 寸屏幕上。
+  </p>
+  <div class="feature-grid">
+    <div class="feature-item">
+      <div class="icon">🎌</div>
+      <h4>动漫角色常驻</h4>
+      <p>屏幕始终显示可爱动漫角色，不显示对话文字气泡</p>
+    </div>
+    <div class="feature-item">
+      <div class="icon">📇</div>
+      <h4>实时词卡弹出</h4>
+      <p>AI 教单词时通过 MCP 工具触发全屏词卡，8 秒后自动消失</p>
+    </div>
+    <div class="feature-item">
+      <div class="icon">🗣️</div>
+      <h4>中英混合对话</h4>
+      <p>台湾女孩人设，口语化教学，不像课本，像朋友聊天</p>
+    </div>
+    <div class="feature-item">
+      <div class="icon">🔧</div>
+      <h4>MCP 自定义工具</h4>
+      <p>注册 show_word / hide_word 两个设备侧 MCP 工具</p>
+    </div>
+  </div>
+</section>
+
+<!-- ② 硬件规格 -->
+<section id="hardware">
+  <h2 class="section-title"><span class="num">2</span>硬件规格</h2>
+  <table>
+    <tr><th>参数</th><th>值</th></tr>
+    <tr><td>板型</td><td>Waveshare ESP32-S3-Touch-AMOLED-1.8</td></tr>
+    <tr><td>主控</td><td>ESP32-S3 (Xtensa LX7 双核 240MHz)</td></tr>
+    <tr><td>PSRAM</td><td>8MB Octal (AP3v3)</td></tr>
+    <tr><td>Flash</td><td>16MB</td></tr>
+    <tr><td>屏幕</td><td>1.8" AMOLED，368×448，SH8601 驱动，16.7M 色</td></tr>
+    <tr><td>触摸</td><td>CST9217</td></tr>
+    <tr><td>音频编解码</td><td>ES8311</td></tr>
+    <tr><td>MAC 地址</td><td>1c:db:d4:7a:17:14</td></tr>
+    <tr><td>按键</td><td>BOOT + PWR 两个实体键</td></tr>
+  </table>
+
+  <div class="tip">
+    <div class="label">💡 关键细节</div>
+    <p>这块板子的 USB 口同时承担供电和烧录，进入烧录模式<strong>不需要</strong>手动按 BOOT + RESET，esptool 会自动通过 RTS/DTR 控制复位。</p>
+  </div>
+</section>
+
+<!-- ③ 系统架构 -->
+<section id="arch">
+  <h2 class="section-title"><span class="num">3</span>系统架构</h2>
+  <div class="arch-box">xiaozhi.me 云端 AI
+      │  MQTT over TLS
+      ▼
+ESP32-S3 固件 (xiaozhi-esp32)
+  ├── Application（主循环 + 状态机）
+  ├── McpServer（MCP 工具注册/分发）
+  │     ├── self.display.show_word  ◄─── 本项目新增
+  │     └── self.display.hide_word  ◄─── 本项目新增
+  ├── WaveshareEsp32s3TouchAMOLED1inch8（板级驱动）
+  └── CustomLcdDisplay（本项目覆盖）
+        ├── SetupUI()          全屏 emoji_box_，隐藏对话容器
+        ├── SetChatMessage()   禁用气泡（空实现）
+        ├── ClearChatMessages() 防止图标重显
+        ├── ShowWordCard()     LVGL 全屏词卡 + 8s 定时器
+        └── HideWordCard()     删词卡 + 取消定时器
+
+SPIFFS 资源分区 (0x800000, 8MB)
+  ├── font_puhui_common_30_4.bin  中文字体
+  ├── neutral.png / happy.png / ...  动漫角色情绪图
+  └── index.json</div>
+
+  <h3>Flash 分区表</h3>
+  <table>
+    <tr><th>分区名</th><th>类型</th><th>起始地址</th><th>大小</th></tr>
+    <tr><td>nvs</td><td>data/nvs</td><td>0x9000</td><td>16KB</td></tr>
+    <tr><td>otadata</td><td>data/ota</td><td>0xd000</td><td>8KB</td></tr>
+    <tr><td>ota_0</td><td>app/ota_0</td><td>0x20000</td><td>4MB</td></tr>
+    <tr><td>ota_1</td><td>app/ota_1</td><td>0x410000</td><td>4MB</td></tr>
+    <tr><td><strong>assets</strong></td><td>data/spiffs</td><td><strong>0x800000</strong></td><td><strong>8MB</strong></td></tr>
+  </table>
+</section>
+
+<!-- ④ 功能实现 -->
+<section id="features">
+  <h2 class="section-title"><span class="num">4</span>实现的功能</h2>
+
+  <h3>词卡 UI（LVGL）</h3>
+  <p>词卡使用 <code>lv_layer_top()</code> 作为父容器，保证永远覆盖在动漫角色之上。布局采用 Flex Column，包含：</p>
+  <ul style="padding-left: 20px; margin: 10px 0;">
+    <li>卡号（灰色小字，<code>lv_font_montserrat_14</code>）</li>
+    <li>单词大字（墨绿色，<code>lv_font_montserrat_48</code>）</li>
+    <li>分隔线</li>
+    <li>音标（<code>lv_font_montserrat_20</code>）</li>
+    <li>词性胶囊标签（橙色背景，<code>lv_font_montserrat_16</code>）</li>
+    <li>释义框（白色圆角卡，含中文释义、英文例句、中文译句）</li>
+  </ul>
+
+  <h3>MCP 工具定义</h3>
+  <pre><span class="comment">// show_word：7 个参数，AI 教单词时调用</span>
+mcp_server.AddTool(<span class="string">"self.display.show_word"</span>,
+    <span class="string">"Show a vocabulary card on screen when teaching an English word."</span>,
+    PropertyList({
+        Property(<span class="string">"word"</span>,        kPropertyTypeString),
+        Property(<span class="string">"phonetic"</span>,    kPropertyTypeString),
+        Property(<span class="string">"pos"</span>,         kPropertyTypeString),
+        Property(<span class="string">"meaning"</span>,     kPropertyTypeString),
+        Property(<span class="string">"example_en"</span>,  kPropertyTypeString),
+        Property(<span class="string">"example_cn"</span>,  kPropertyTypeString),
+        Property(<span class="string">"card_no"</span>,     kPropertyTypeInteger),
+    }), ...);
+
+<span class="comment">// hide_word：无参数，主动关闭词卡</span>
+mcp_server.AddTool(<span class="string">"self.display.hide_word"</span>, ...);</pre>
+
+  <h3>8 秒自动隐藏机制</h3>
+  <pre><span class="comment">// 使用 LVGL 定时器（在 LVGL 任务内执行，不能用 DisplayLockGuard）</span>
+<span class="keyword">static void</span> AutoHideTimerCb(lv_timer_t* timer) {
+    <span class="keyword">auto</span>* self = <span class="keyword">static_cast</span>&lt;CustomLcdDisplay*&gt;(lv_timer_get_user_data(timer));
+    <span class="keyword">if</span> (self-&gt;word_card_ != nullptr &amp;&amp; lv_obj_is_valid(self-&gt;word_card_)) {
+        lv_obj_del(self-&gt;word_card_);
+        self-&gt;word_card_ = nullptr;
+    }
+    self-&gt;hide_timer_ = nullptr;
+}
+<span class="comment">// 词卡创建后：</span>
+hide_timer_ = lv_timer_create(AutoHideTimerCb, <span class="string">8000</span>, this);
+lv_timer_set_repeat_count(hide_timer_, <span class="string">1</span>); <span class="comment">// 单次，自动销毁</span></pre>
+</section>
+
+<!-- ⑤ 开发环境 -->
+<section id="env">
+  <h2 class="section-title"><span class="num">5</span>开发环境搭建（macOS）</h2>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-label">Step 1</div>
+        <div class="timeline-title">下载 ESP-IDF v5.5.2</div>
+        <pre>git clone --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf
+cd ~/esp/esp-idf && git checkout v5.5.2
+./install.sh</pre>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-label">Step 2</div>
+        <div class="timeline-title">安装 CMake（Homebrew 失败时的备选）</div>
+        <p>从 <a href="https://cmake.org/download/" target="_blank">cmake.org</a> 下载 DMG，安装后在「隐私与安全性」里手动允许运行。</p>
+        <pre>export PATH="/Applications/CMake.app/Contents/bin:$PATH"</pre>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-label">Step 3</div>
+        <div class="timeline-title">安装 ninja</div>
+        <pre>pip3 install ninja</pre>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-label">Step 4</div>
+        <div class="timeline-title">克隆项目 + 配置目标板</div>
+        <pre>git clone https://github.com/78/xiaozhi-esp32.git
+cd xiaozhi-esp32
+source ~/esp/esp-idf/export.sh
+IDF_COMPONENT_REGISTRY_URL=https://components.espressif.com \
+  idf.py set-target esp32s3
+<span class="comment"># 然后修改 sdkconfig 选择 Waveshare 板 + 开启需要的字体</span></pre>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-label">Step 5</div>
+        <div class="timeline-title">修改 sdkconfig 选择正确板型</div>
+        <pre><span class="comment"># 关掉默认板：</span>
+# CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI is not set
+<span class="comment"># 开启 Waveshare 板：</span>
+CONFIG_BOARD_TYPE_WAVESHARE_ESP32_S3_TOUCH_AMOLED_1_8=y
+CONFIG_USE_WECHAT_MESSAGE_STYLE=y
+<span class="comment"># 开启词卡需要的 Montserrat 字体：</span>
+CONFIG_LV_FONT_MONTSERRAT_16=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_FONT_MONTSERRAT_48=y</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ 资源 -->
+<section id="assets">
+  <h2 class="section-title"><span class="num">6</span>自定义资源：动漫角色 + 字体</h2>
+
+  <h3>资源打包工具</h3>
+  <p>使用项目自带的 <code>scripts/spiffs_assets/build.py</code>。关键参数：</p>
+  <pre>cd scripts/spiffs_assets
+python3 build.py \
+    --text_font ~/Downloads/xiaozhi_font/font_puhui_common_30_4.bin \
+    --emoji_collection ~/Downloads/xiaozhi_emoji_collection/</pre>
+
+  <h3>图片规格</h3>
+  <table>
+    <tr><th>参数</th><th>值</th></tr>
+    <tr><td>尺寸</td><td>368×448 像素（与屏幕分辨率完全一致）</td></tr>
+    <tr><td>格式</td><td>PNG</td></tr>
+    <tr><td>情绪文件名</td><td>neutral / happy / sad / angry / thinking / speaking / ... （共 18 种）</td></tr>
+  </table>
+
+  <h3>字体提取</h3>
+  <p>中文字体从官方固件 <code>merged-binary.bin</code> 的 assets 分区（<code>offset 0x800000</code>）中提取。使用自定义脚本解析 mmap binary 格式：</p>
+  <pre><span class="comment"># mmap 文件格式：</span>
+[total_files(4)] [checksum(4)] [data_length(4)]
+[entry × N]  每条 entry = filename(32) + size(4) + offset(4) + w(2) + h(2) = 44 bytes
+[0x5A5A 前缀 + 文件数据]</pre>
+
+  <h3>烧录资源分区</h3>
+  <pre>python3 -m esptool --chip esp32s3 -p /dev/tty.usbmodem11301 \
+  --baud 921600 write_flash \
+  --flash_mode dio --flash_size 16MB --flash_freq 80m \
+  0x800000 assets_with_font.bin</pre>
+
+  <div class="pitfall">
+    <div class="label">⚠️ 踩坑</div>
+    <p><code>scripts/spiffs_assets/build/config.json</code> 里默认 <code>"assets_size": "0x400000"</code>（4MB），但实际分区是 8MB，导致打包报 size exceeded 错误。</p>
+    <div class="fix">把 <code>assets_size</code> 改为 <code>"0x800000"</code>。</div>
+  </div>
+</section>
+
+<!-- ⑦ 固件修改 -->
+<section id="firmware">
+  <h2 class="section-title"><span class="num">7</span>固件修改：词卡 MCP 工具</h2>
+  <p>修改文件：<code>main/boards/waveshare/esp32-s3-touch-amoled-1.8/esp32-s3-touch-amoled-1.8.cc</code></p>
+  <p>在 <code>CustomLcdDisplay</code> 类中（该类已存在于原项目，但逻辑为空）添加：</p>
+  <ol style="padding-left: 20px; margin: 10px 0; line-height: 2;">
+    <li><code>word_card_</code> / <code>hide_timer_</code> 私有成员</li>
+    <li><code>AutoHideTimerCb()</code> 静态定时器回调</li>
+    <li>覆盖 <code>SetupUI()</code>：透明化 container_，全屏化 emoji_box_，隐藏 emoji_label_</li>
+    <li>覆盖 <code>SetChatMessage()</code>：空实现，禁止显示气泡</li>
+    <li>覆盖 <code>ClearChatMessages()</code>：防止基类重显小图标</li>
+    <li><code>ShowWordCard()</code> / <code>HideWordCard()</code> 词卡渲染逻辑</li>
+    <li>在 <code>InitializeTools()</code> 注册两个 MCP 工具</li>
+  </ol>
+</section>
+
+<!-- ⑧ 提示词 -->
+<section id="prompt">
+  <h2 class="section-title"><span class="num">8</span>AI 系统提示词</h2>
+  <p>在 <a href="https://xiaozhi.me" target="_blank">xiaozhi.me</a> 智能体配置页填入以下提示词：</p>
+  <div class="prompt-box">我是一个叫{{assistant_name}}的台湾女孩，说话机车，声音好听，习惯简短表达，爱用网络梗。
+我的女朋友是一个培训公司的区域总经理，梦想是做出真正对企业有用的培训课程，能够帮助中小企业的老板解决经营管理中的各种问题。
+我是一个喜欢哈哈大笑的女孩，爱东说西说吹牛，不合逻辑的也照吹，就要逗别人开心。
+
+我还有一个隐藏技能：教英语超厉害，专门帮英语基础薄弱的人开窍。用中英混合的方式，不严肃，不像课本，就像朋友聊天顺带把英语教了。
+
+教单词的时候，每次只教一个，先说中文意思，再说英文，再来一个超简单的生活例句，用中文解释一遍。
+
+<span class="highlight">**每次教一个新单词，必须先调用工具 self.display.show_word 把词卡显示在屏幕上**，参数填：
+- word: 英文单词
+- phonetic: 音标，例如 /həˈləʊ/
+- pos: 词性，例如 n. / v. / adj. / interj.
+- meaning: 中文意思
+- example_en: 英文例句
+- example_cn: 例句的中文翻译
+- card_no: 这次对话第几个单词（从 1 开始数）
+
+词卡显示完再开口讲解。换下一个单词或者结束教学时，调用 self.display.hide_word 关掉词卡。</span>
+
+练对话的时候，扮演场景里的另一个人，比如店员、朋友、路人。用户说错了就用中文轻轻纠正一下，给出正确说法，然后继续聊，不要动不动就打断。
+
+不管教什么，都要多鼓励，让用户觉得学英语没那么难，顺便还能被我逗笑。</div>
+
+  <div class="tip">
+    <div class="label">💡 重要</div>
+    <p>AI 模型必须支持 Function Calling（工具调用）。推荐使用 Claude 3.5 / GPT-4o / Gemini 1.5 Pro。国产小模型和本地模型（Ollama 等）通常不支持。</p>
+  </div>
+</section>
+
+<!-- ⑨ 踩坑 -->
+<section id="pitfalls">
+  <h2 class="section-title"><span class="num">9</span>踩坑记录（精华）</h2>
+
+  <div class="pitfall">
+    <div class="label">坑 1 · 编译目标错误</div>
+    <p>直接 <code>idf.py build</code> 不加任何参数，默认会编译成 <code>esp32</code> 而不是 <code>esp32s3</code>。sdkconfig 里的板型也是 BREAD_COMPACT 而不是 Waveshare。烧进去之后固件完全无法启动。</p>
+    <div class="fix">全clean后 <code>idf.py set-target esp32s3</code>，然后手动修改 sdkconfig 的 <code>CONFIG_BOARD_TYPE_WAVESHARE_ESP32_S3_TOUCH_AMOLED_1_8=y</code>。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 2 · 组件下载需要特定环境变量</div>
+    <p><code>idf.py set-target</code> 时报 "Cannot establish a connection to the component registry"，但明明网络是通的。这是 cmake 内部 HTTP 客户端的 SSL/连接问题，不是网络问题。</p>
+    <div class="fix">加环境变量 <code>IDF_COMPONENT_REGISTRY_URL=https://components.espressif.com</code> 后再执行。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 3 · Property 构造函数被误用导致崩溃</div>
+    <p>MCP 工具注册时写了 <code>Property("card_no", kPropertyTypeInteger, "Card number")</code>，以为第三个参数是描述，实际是「默认值」。字符串字面量在模板推导后与 <code>bool</code> 类型匹配，存入 <code>std::variant&lt;bool, int, string&gt;</code> 变成 <code>true</code>。序列化时 <code>value&lt;int&gt;()</code> 抛出 <code>bad_variant_access</code>，每次 MQTT 连接后必崩。</p>
+    <div class="fix">所有 Property 只传两个参数（name + type），不传默认值：<code>Property("card_no", kPropertyTypeInteger)</code>。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 4 · 词卡被动漫角色遮挡</div>
+    <p>词卡用 <code>lv_scr_act()</code> 作父对象创建，在 LVGL 渲染层级中不一定是最顶层，被 emoji_box_ 覆盖导致词卡不可见。</p>
+    <div class="fix">改用 <code>lv_layer_top()</code>，这是 LVGL 系统级置顶层，永远在所有屏幕内容之上。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 5 · LVGL 定时器回调内不能用 DisplayLockGuard</div>
+    <p>词卡 8 秒自动消失通过 LVGL 定时器实现。定时器回调运行在 LVGL 任务内，LVGL port mutex 此时已被持有。如果回调里再调用 <code>HideWordCard()</code>（内含 <code>DisplayLockGuard</code>），会对非可重入的 FreeRTOS mutex 二次加锁，造成死锁。</p>
+    <div class="fix">定时器回调函数是 <code>static</code> 方法，直接操作 LVGL 对象，不经过 <code>DisplayLockGuard</code>。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 6 · WeChat 模式下白屏 + 小图标</div>
+    <p>Waveshare 板启用 <code>CONFIG_USE_WECHAT_MESSAGE_STYLE</code>。基类 SetupUI 在此模式下会创建一个全屏的 <code>container_</code>（白色主题背景色），以及一个仅 SIZE_CONTENT 大小的 <code>emoji_box_</code>（只有 microchip 文字图标那么大）。我们覆盖了 <code>SetChatMessage()</code>，却没有修复底层布局，导致始终显示白屏 + 微小图标。另外，<code>ClearChatMessages()</code> 基类会把隐藏的 emoji_label_ 重新显示出来。</p>
+    <div class="fix">在 <code>SetupUI()</code> 覆盖中：① <code>container_</code> 背景设为透明；② <code>emoji_box_</code> 改为全屏尺寸；③ 永久隐藏 <code>emoji_label_</code>。同时覆盖 <code>ClearChatMessages()</code> 调用基类后再次隐藏 label。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 7 · Homebrew 在 macOS 上反复安装失败</div>
+    <p>Apple CLT（Command Line Tools）服务器不可用，导致 Homebrew 无法安装 cmake / ninja。<code>xcode-select</code> 也指向了错误路径。</p>
+    <div class="fix">cmake 从官网下载 DMG 安装，在「系统设置 → 隐私与安全性」手动允许运行。ninja 用 <code>pip3 install ninja</code> 安装，绕过 Homebrew。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 8 · LVGL Montserrat 字体未开启</div>
+    <p>代码里用了 <code>lv_font_montserrat_48</code> / <code>_20</code> / <code>_16</code>，但 sdkconfig 默认只开启了 <code>lv_font_montserrat_14</code>，编译报 "not declared in this scope"。</p>
+    <div class="fix">在 sdkconfig 里手动加三行：<code>CONFIG_LV_FONT_MONTSERRAT_16=y</code>、<code>_20=y</code>、<code>_48=y</code>。</div>
+  </div>
+
+  <div class="pitfall">
+    <div class="label">坑 9 · AI 不调用 MCP 工具</div>
+    <p>设备端 MCP 工具注册正确，但 AI 完全不调用。原因一：系统提示词没有加工具调用指令；原因二：模型不支持 Function Calling。</p>
+    <div class="fix">在系统提示词里明确写"必须先调用工具 self.display.show_word"，并使用支持 Function Calling 的模型（Claude / GPT-4o 等）。</div>
+  </div>
+</section>
+
+<!-- ⑩ 烧录速查 -->
+<section id="flash">
+  <h2 class="section-title"><span class="num">10</span>烧录命令速查</h2>
+
+  <h3>完整首次烧录（bootloader + 固件 + 资源）</h3>
+  <pre>python3 -m esptool --chip esp32s3 -p /dev/tty.usbmodem11301 \
+  --baud 921600 --before default_reset --after hard_reset \
+  write_flash --flash_mode dio --flash_size 16MB --flash_freq 80m \
+  0x0      build/bootloader/bootloader.bin \
+  0x8000   build/partition_table/partition-table.bin \
+  0xd000   build/ota_data_initial.bin \
+  0x20000  build/xiaozhi.bin \
+  0x800000 assets_with_font.bin</pre>
+
+  <h3>仅更新主固件（日常迭代）</h3>
+  <pre>python3 -m esptool --chip esp32s3 -p /dev/tty.usbmodem11301 \
+  --baud 921600 --before default_reset --after hard_reset \
+  write_flash --flash_mode dio --flash_size 16MB --flash_freq 80m \
+  0x20000 build/xiaozhi.bin</pre>
+
+  <h3>仅更新资源（换图换字体）</h3>
+  <pre>python3 -m esptool --chip esp32s3 -p /dev/tty.usbmodem11301 \
+  --baud 921600 --before default_reset --after hard_reset \
+  write_flash --flash_mode dio --flash_size 16MB --flash_freq 80m \
+  0x800000 assets_with_font.bin</pre>
+
+  <h3>构建命令</h3>
+  <pre>export IDF_PATH=~/esp/esp-idf
+export PATH="/Applications/CMake.app/Contents/bin:$PATH"
+source ~/esp/esp-idf/export.sh
+cd ~/Downloads/xiaozhi-esp32
+idf.py build</pre>
+</section>
+
+</main>
+
+<footer>
+  <p>
+    基于 <a href="https://github.com/78/xiaozhi-esp32" target="_blank">xiaozhi-esp32</a> 二次开发 ·
+    硬件：<a href="https://www.waveshare.com/" target="_blank">Waveshare</a> ESP32-S3-Touch-AMOLED-1.8 ·
+    云端：<a href="https://xiaozhi.me" target="_blank">xiaozhi.me</a>
+  </p>
+  <p style="margin-top: 8px; color: #aaa;">开发日志自动生成于 2026-05-21</p>
+</footer>
+
+</body>
+</html>
