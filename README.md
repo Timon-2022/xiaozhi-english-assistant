@@ -1,3 +1,74 @@
+# Xiaozhi English Assistant
+
+An English-learning companion for the Waveshare ESP32-S3 Touch AMOLED 1.8. Keep a character on screen and let the AI bring up a vocabulary card while teaching a word.
+
+Built on [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32). This repository focuses on the learning interface and device-side MCP tools. The speech pipeline, networking, and core firmware come from Xiaozhi.
+
+[Development notes (中文)](devlog.html) · [Custom board implementation](main/boards/waveshare/esp32-s3-touch-amoled-1.8/esp32-s3-touch-amoled-1.8.cc) · [Upstream Chinese guide](README_zh.md)
+
+## The learning interaction
+
+1. Talk to the assistant and ask to learn an English word.
+2. The model calls a device-side tool to display a vocabulary card.
+3. The card shows the word, pronunciation, part of speech, Chinese meaning, and an example sentence with a Chinese translation.
+4. The card closes after 8 seconds, returning to the character view. It can also be closed by a tool call.
+
+The model and its instructions determine when tools are called. The display behavior is implemented in the firmware.
+
+## What this adaptation changes
+
+- A persistent character view with the regular conversation bubbles hidden.
+- An LVGL vocabulary overlay above the character layer.
+- An automatic timer to dismiss the card.
+- Two MCP tools: `self.display.show_word` and `self.display.hide_word`.
+
+`show_word` accepts `word`, `phonetic`, `pos`, `meaning`, `example_en`, `example_cn`, and `card_no`. `hide_word` takes no arguments.
+
+## Hardware and setup
+
+The custom learning interface targets **Waveshare ESP32-S3-Touch-AMOLED-1.8**. Other boards inherited from the upstream repository are not evidence that this custom interface has been validated on them.
+
+You will need:
+
+- The target board and a USB data cable.
+- An ESP-IDF development environment; the development notes use v5.5.2.
+- Display assets and fonts for the character and vocabulary UI.
+- A configured Xiaozhi backend and a model that supports the required tool calls.
+
+Clone this repository to get the learning-specific changes:
+
+```bash
+git clone https://github.com/Timon-2022/xiaozhi-english-assistant.git
+cd xiaozhi-english-assistant
+```
+
+Follow [the development notes](devlog.html) for target-board settings, font options, firmware compilation, and the separate asset-partition flashing step. The notes include troubleshooting for MCP parameter types, overlay layering, and LVGL timer locking.
+
+This is experimental firmware source with a manual setup process. Prepare the correct board configuration and character/font assets before flashing. Cloud model behavior and end-to-end teaching quality depend on your own configuration.
+
+## A starting instruction for the tutor
+
+The following is an example instruction to adapt in your backend, not an embedded or automatically applied system prompt:
+
+```text
+Help a Mandarin-speaking beginner practice English. Teach one word at a time.
+Before explaining a new word, call self.display.show_word with the word,
+phonetic transcription, part of speech, Chinese meaning, an English example,
+its Chinese translation, and a card number. Keep spoken explanations short.
+Call self.display.hide_word when moving on or ending the vocabulary activity.
+```
+
+## Credits and reference
+
+Thanks to [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) and its contributors for the underlying firmware. See [LICENSE](LICENSE).
+
+Adapted by [Timon](https://github.com/Timon-2022). [Website](https://aeterna.cn) · [X](https://x.com/OrangeTimon)
+
+The original English reference is retained below for general Xiaozhi setup. Its feature list, community links, and star-history chart refer to the upstream project.
+
+<details>
+<summary>Upstream Xiaozhi reference</summary>
+
 # An MCP-based Chatbot
 
 (English | [中文](README_zh.md) | [日本語](README_ja.md))
@@ -171,3 +242,5 @@ If you have any ideas or suggestions, please feel free to raise Issues or join o
    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=78/xiaozhi-esp32&type=Date" />
  </picture>
 </a>
+
+</details>
